@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timetable Organizer - Demo</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: #f8f9fa;
+            color: #2c3e50;
+        }
+
+        .app {
+            min-height: 100vh;
+        }
+
+        .login-page {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .login-header h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        .login-header p {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+        }
+
+        .features {
+            text-align: left;
+            margin-bottom: 30px;
+        }
+
+        .features h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .features ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .features li {
+            color: #34495e;
+            margin-bottom: 8px;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .google-login-btn {
+            background: linear-gradient(135deg, #4285f4 0%, #34a853 100%);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            padding: 18px 32px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            width: 100%;
+            margin-bottom: 15px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(66, 133, 244, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .google-login-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .google-login-btn:hover::before {
+            left: 100%;
+        }
+
+        .google-login-btn:hover {
+            background: linear-gradient(135deg, #3367d6 0%, #2e7d32 100%);
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 15px 35px rgba(66, 133, 244, 0.4);
+        }
+
+        .google-login-btn:active {
+            transform: translateY(-1px) scale(0.98);
+            transition: all 0.1s ease;
+        }
+
+        .login-note {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        .dashboard {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .top-bar {
+            background: white;
+            border-bottom: 1px solid #e1e8ed;
+            padding: 0 24px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #2c3e50;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4285f4 0%, #34a853 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(66, 133, 244, 0.3);
+        }
+
+        .logout-btn {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .logout-btn:hover {
+            background: linear-gradient(135deg, #c82333 0%, #bd2130 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(220, 53, 69, 0.4);
+        }
+
+        .logout-btn:active {
+            transform: translateY(0);
+            transition: all 0.1s ease;
+        }
+
+        .nav-btn {
+            background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
+            min-width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-btn:hover {
+            background: linear-gradient(135deg, #5a6268 0%, #495057 100%);
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 6px 20px rgba(108, 117, 125, 0.4);
+        }
+
+        .nav-btn:active {
+            transform: translateY(0) scale(0.95);
+            transition: all 0.1s ease;
+        }
+
+        .dashboard-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 320px;
+            background: white;
+            border-right: 1px solid #e1e8ed;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .sidebar h3 {
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+
+        .event-item {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 8px;
+            border-left: 4px solid #4285f4;
+        }
+
+        .event-title {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .event-time {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 24px;
+            background: #f8f9fa;
+        }
+
+        .calendar-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            height: 600px;
+        }
+
+        .calendar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .calendar-header h3 {
+            color: #2c3e50;
+            font-size: 1.5rem;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 1px;
+            background: #e9ecef;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .calendar-day {
+            background: white;
+            padding: 8px;
+            min-height: 80px;
+            border: 1px solid #e9ecef;
+        }
+
+        .calendar-day.today {
+            background: #e3f2fd;
+        }
+
+        .day-number {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .event {
+            background: #4285f4;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            margin-bottom: 2px;
+            cursor: pointer;
+        }
+
+        .event.coaching { background: #e74c3c; }
+        .event.school { background: #3498db; }
+        .event.exam { background: #f39c12; }
+        .event.assignment { background: #9b59b6; }
+        .event.meeting { background: #1abc9c; }
+        .event.other { background: #95a5a6; }
+
+        .floating-btn {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, #4285f4 0%, #34a853 100%);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.8rem;
+            font-weight: 300;
+            box-shadow: 0 8px 25px rgba(66, 133, 244, 0.4);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .floating-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transition: all 0.6s ease;
+            transform: translate(-50%, -50%);
+        }
+
+        .floating-btn:hover::before {
+            width: 100%;
+            height: 100%;
+        }
+
+        .floating-btn:hover {
+            transform: scale(1.15) rotate(90deg);
+            box-shadow: 0 12px 35px rgba(66, 133, 244, 0.6);
+        }
+
+        .floating-btn:active {
+            transform: scale(1.05) rotate(45deg);
+            transition: all 0.1s ease;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-content {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                height: auto;
+            }
+            
+            .main-content {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Academic Calendar Events from BIT Mesra (Monsoon 2025)
+        const mockEvents = [
+            // Registration Period
+            {
+                id: '1',
+                title: 'Course Registration Period',
+                start: new Date(2025, 6, 21, 9, 0), // July 21, 2025
+                end: new Date(2025, 7, 3, 17, 0), // August 3, 2025
+                type: 'assignment',
+                description: 'Registration of Courses on the ERP Portal for All UG Students',
+                location: 'ERP Portal'
+            },
+            // Commencement of Classes
+            {
+                id: '2',
+                title: 'Classes Begin',
+                start: new Date(2025, 7, 4, 8, 0), // August 4, 2025
+                end: new Date(2025, 7, 4, 8, 30),
+                type: 'school',
+                description: 'Commencement of Classes for All UG Students',
+                location: 'BIT Mesra Campus'
+            },
+            // First Quiz
+            {
+                id: '3',
+                title: 'First Quiz Period',
+                start: new Date(2025, 7, 26, 9, 0), // August 26, 2025
+                end: new Date(2025, 8, 1, 17, 0), // September 1, 2025
+                type: 'exam',
+                description: 'First Quiz for All UG Students',
+                location: 'Various Classrooms'
+            },
+            // Students Activity
+            {
+                id: '4',
+                title: 'Students Activity',
+                start: new Date(2025, 8, 5, 9, 0), // September 5, 2025
+                end: new Date(2025, 8, 7, 17, 0), // September 7, 2025
+                type: 'meeting',
+                description: 'Students Activity at BIT Mesra and All Campuses',
+                location: 'BIT Mesra & All Campuses'
+            },
+            // Mid Semester Examination
+            {
+                id: '5',
+                title: 'Mid Semester Examination',
+                start: new Date(2025, 8, 16, 9, 0), // September 16, 2025
+                end: new Date(2025, 8, 26, 17, 0), // September 26, 2025
+                type: 'exam',
+                description: 'Mid Semester Examination for All UG Students',
+                location: 'Examination Halls'
+            },
+            // Assignment/Second Quiz
+            {
+                id: '6',
+                title: 'Assignment/Second Quiz',
+                start: new Date(2025, 9, 14, 9, 0), // October 14, 2025
+                end: new Date(2025, 9, 24, 17, 0), // October 24, 2025
+                type: 'assignment',
+                description: 'Assignment/Second Quiz for All UG Students',
+                location: 'Various Classrooms'
+            },
+            // Last Day of Classes
+            {
+                id: '7',
+                title: 'Last Day of Classes',
+                start: new Date(2025, 10, 14, 17, 0), // November 14, 2025
+                end: new Date(2025, 10, 14, 17, 30),
+                type: 'school',
+                description: 'Last Day of Classes for All UG Students',
+                location: 'BIT Mesra Campus'
+            },
+            // Preparatory Leave
+            {
+                id: '8',
+                title: 'Preparatory Leave',
+                start: new Date(2025, 10, 15, 0, 0), // November 15, 2025
+                end: new Date(2025, 10, 18, 23, 59), // November 18, 2025
+                type: 'other',
+                description: 'Preparatory Leave - No classes or external examinations',
+                location: 'Home/Study'
+            },
+            // Display of Shortage of Attendance
+            {
+                id: '9',
+                title: 'Shortage of Attendance Display',
+                start: new Date(2025, 10, 17, 10, 0), // November 17, 2025
+                end: new Date(2025, 10, 17, 10, 30),
+                type: 'assignment',
+                description: 'Display of Shortage of Attendance on Departmental Notice Board',
+                location: 'Departmental Notice Boards'
+            },
+            // End Semester Examination
+            {
+                id: '10',
+                title: 'End Semester Examination',
+                start: new Date(2025, 10, 19, 9, 0), // November 19, 2025
+                end: new Date(2025, 10, 29, 17, 0), // November 29, 2025
+                type: 'exam',
+                description: 'End Semester Examination for All UG Students',
+                location: 'Examination Halls'
+            },
+            // Showing of Answer Scripts
+            {
+                id: '11',
+                title: 'Answer Scripts Review',
+                start: new Date(2025, 11, 4, 10, 0), // December 4, 2025
+                end: new Date(2025, 11, 4, 16, 0),
+                type: 'assignment',
+                description: 'Showing of Answer Scripts to Students',
+                location: 'Departmental Offices'
+            },
+            // Declaration of Results
+            {
+                id: '12',
+                title: 'End Semester Results',
+                start: new Date(2025, 11, 10, 10, 0), // December 10, 2025
+                end: new Date(2025, 11, 10, 10, 30),
+                type: 'exam',
+                description: 'Declaration of End Semester Result',
+                location: 'ERP Portal'
+            },
+            // Make-Up Examination Registration
+            {
+                id: '13',
+                title: 'Make-Up Exam Registration',
+                start: new Date(2025, 11, 11, 9, 0), // December 11, 2025
+                end: new Date(2025, 11, 13, 17, 0), // December 13, 2025
+                type: 'assignment',
+                description: 'Registration of Make-Up Examinations for All UG Students',
+                location: 'ERP Portal'
+            },
+            // Make-Up Examination
+            {
+                id: '14',
+                title: 'Make-Up Examination',
+                start: new Date(2025, 11, 16, 9, 0), // December 16, 2025
+                end: new Date(2025, 11, 20, 17, 0), // December 20, 2025
+                type: 'exam',
+                description: 'Make-Up Examination for All UG Students',
+                location: 'Examination Halls'
+            },
+            // Make-Up Results
+            {
+                id: '15',
+                title: 'Make-Up Exam Results',
+                start: new Date(2025, 11, 26, 10, 0), // December 26, 2025
+                end: new Date(2025, 11, 26, 10, 30),
+                type: 'exam',
+                description: 'Declaration of Make-Up Examinations Result',
+                location: 'ERP Portal'
+            }
+        ];
+
+        const LoginPage = ({ onLogin }) => {
+            return (
+                <div className="login-page">
+                    <div className="login-container">
+                        <div className="login-header">
+                            <h1>📚 Timetable Organizer</h1>
+                            <p>Your academic calendar, simplified</p>
+                        </div>
+                        
+                        <div className="features">
+                            <h2>Features</h2>
+                            <ul>
+                                <li>🔗 Sync with Google Calendar</li>
+                                <li>📅 Daily, Weekly & Monthly Views</li>
+                                <li>🎨 Color-coded Class Types</li>
+                                <li>🔔 Smart Reminders</li>
+                                <li>📱 Mobile Responsive</li>
+                            </ul>
+                        </div>
+                        
+                        <button className="google-login-btn" onClick={onLogin}>
+                            🔗 Sign in with Google
+                        </button>
+                        <p className="login-note">
+                            Connect your Google Calendar to get started
+                        </p>
+                    </div>
+                </div>
+            );
+        };
+
+        const Dashboard = ({ user, onLogout }) => {
+            const [events] = useState(mockEvents);
+            const [currentDate, setCurrentDate] = useState(new Date());
+
+            const upcomingEvents = events.filter(event => 
+                event.start > new Date()
+            ).slice(0, 5);
+
+            const getCalendarDays = () => {
+                const year = currentDate.getFullYear();
+                const month = currentDate.getMonth();
+                const firstDay = new Date(year, month, 1);
+                const lastDay = new Date(year, month + 1, 0);
+                const startDate = new Date(firstDay);
+                startDate.setDate(startDate.getDate() - firstDay.getDay());
+                
+                const days = [];
+                for (let i = 0; i < 42; i++) {
+                    const day = new Date(startDate);
+                    day.setDate(startDate.getDate() + i);
+                    days.push(day);
+                }
+                return days;
+            };
+
+            const getEventsForDay = (day) => {
+                return events.filter(event => 
+                    event.start.toDateString() === day.toDateString()
+                );
+            };
+
+            const navigateMonth = (direction) => {
+                const newDate = new Date(currentDate);
+                newDate.setMonth(currentDate.getMonth() + direction);
+                setCurrentDate(newDate);
+            };
+
+            return (
+                <div className="dashboard">
+                    <div className="top-bar">
+                        <div className="logo">
+                            📅 Timetable Organizer
+                        </div>
+                        <div className="user-menu">
+                            <div className="user-avatar">
+                                {user.displayName ? user.displayName[0] : 'U'}
+                            </div>
+                            <span>{user.displayName || 'Demo User'}</span>
+                            <button className="logout-btn" onClick={onLogout}>Logout</button>
+                        </div>
+                    </div>
+                    
+                    <div className="dashboard-content">
+                        <div className="sidebar">
+                            <h3>Upcoming Events</h3>
+                            {upcomingEvents.map(event => (
+                                <div key={event.id} className="event-item">
+                                    <div className="event-title">{event.title}</div>
+                                    <div className="event-time">
+                                        {event.start.toLocaleDateString()} at {event.start.toLocaleTimeString()}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                        
+                        <div className="main-content">
+                            <div className="calendar-container">
+                                <div className="calendar-header">
+                                    <button className="nav-btn" onClick={() => navigateMonth(-1)}>←</button>
+                                    <h3>{currentDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</h3>
+                                    <button className="nav-btn" onClick={() => navigateMonth(1)}>→</button>
+                                </div>
+                                
+                                <div className="calendar-grid">
+                                    {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
+                                        <div key={day} style={{ padding: '8px', textAlign: 'center', fontWeight: '600', background: '#e9ecef' }}>
+                                            {day}
+                                        </div>
+                                    ))}
+                                    
+                                    {getCalendarDays().map((day, index) => {
+                                        const dayEvents = getEventsForDay(day);
+                                        const isToday = day.toDateString() === new Date().toDateString();
+                                        const isCurrentMonth = day.getMonth() === currentDate.getMonth();
+                                        
+                                        return (
+                                            <div 
+                                                key={index} 
+                                                className={`calendar-day ${isToday ? 'today' : ''} ${!isCurrentMonth ? 'other-month' : ''}`}
+                                            >
+                                                <div className="day-number">{day.getDate()}</div>
+                                                {dayEvents.map(event => (
+                                                    <div key={event.id} className={`event ${event.type}`}>
+                                                        {event.title}
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button className="floating-btn" title="Add Event">
+                        +
+                    </button>
+                </div>
+            );
+        };
+
+        const App = () => {
+            const [user, setUser] = useState(null);
+            const [loading, setLoading] = useState(true);
+
+            useEffect(() => {
+                // Simulate loading
+                setTimeout(() => {
+                    setLoading(false);
+                }, 1000);
+            }, []);
+
+            const handleLogin = () => {
+                const mockUser = {
+                    displayName: 'Demo Student',
+                    email: 'demo@student.com',
+                    photoURL: 'https://via.placeholder.com/40'
+                };
+                setUser(mockUser);
+            };
+
+            const handleLogout = () => {
+                setUser(null);
+            };
+
+            if (loading) {
+                return (
+                    <div style={{ 
+                        display: 'flex', 
+                        flexDirection: 'column', 
+                        alignItems: 'center', 
+                        justifyContent: 'center', 
+                        minHeight: '100vh',
+                        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                        color: 'white'
+                    }}>
+                        <div style={{ 
+                            width: '50px', 
+                            height: '50px', 
+                            border: '4px solid rgba(255, 255, 255, 0.3)', 
+                            borderTop: '4px solid white', 
+                            borderRadius: '50%', 
+                            animation: 'spin 1s linear infinite',
+                            marginBottom: '20px'
+                        }}></div>
+                        <p>Loading...</p>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="app">
+                    {user ? (
+                        <Dashboard user={user} onLogout={handleLogout} />
+                    ) : (
+                        <LoginPage onLogin={handleLogin} />
+                    )}
+                </div>
+            );
+        };
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+
+    <style>
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</body>
+</html>
